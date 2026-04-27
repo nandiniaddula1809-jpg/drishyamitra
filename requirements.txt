@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pillow
+opencv-python-headless
+numpy
+imagehash
+python-multipart
+aiofiles
+groq

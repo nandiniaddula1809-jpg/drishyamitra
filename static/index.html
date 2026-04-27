@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DrishyaMitra AI Agent – Intelligent Photo Management Assistant. Organize, search, and manage photos using AI.">
+    <title>DrishyaMitra AI – Intelligent Photo Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-gradient"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">📸</span>
+                <h1>DrishyaMitra <span class="ai-badge">AI</span></h1>
+            </div>
+            <p class="tagline">Intelligent Photo Management Assistant</p>
+        </div>
+        <div class="header-right">
+            <div class="search-container" id="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search photos naturally... e.g. 'beach sunset'" autocomplete="off">
+                <button id="search-clear" class="search-clear hidden" title="Clear search">✕</button>
+            </div>
+            <button id="btn-toggle-chat" class="btn-icon" title="AI Chat Assistant">🤖</button>
+            <button id="btn-upload" class="btn-primary" title="Upload Photos">
+                <span>+</span> Upload
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="gallery" id="nav-gallery">
+                    <span class="nav-icon">🖼️</span>
+                    <span class="nav-label">All Photos</span>
+                    <span class="nav-count" id="total-photo-count">0</span>
+                </button>
+                <button class="nav-item" data-view="albums" id="nav-albums">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-label">Smart Albums</span>
+                </button>
+                <button class="nav-item" data-view="people" id="nav-people">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-label">People</span>
+                </button>
+                <button class="nav-item" data-view="duplicates" id="nav-duplicates">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-label">Duplicates</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-section" id="albums-list-sidebar">
+                <h3>Albums</h3>
+                <div id="sidebar-albums-container">
+                    <p class="empty-text">No albums yet</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <section id="content-area">
+            <!-- Upload Zone -->
+            <div id="upload-zone" class="hidden">
+                <div class="upload-dropzone" id="dropzone">
+                    <div class="upload-icon">☁️</div>
+                    <h2>Drop your photos here</h2>
+                    <p>or click to browse. Supports JPG, PNG, BMP, WebP</p>
+                    <input type="file" id="file-input" multiple accept="image/*" class="hidden">
+                    <button class="btn-secondary" id="btn-browse">Browse Files</button>
+                </div>
+                <div id="upload-progress" class="hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="upload-status-text">Uploading...</p>
+                </div>
+            </div>
+
+            <!-- Gallery View -->
+            <div id="gallery-view">
+                <div class="view-header">
+                    <h2 id="gallery-title">All Photos</h2>
+                    <div class="view-actions">
+                        <button class="btn-ghost" id="btn-refresh" title="Refresh">🔄 Refresh</button>
+                        <button class="btn-ghost" id="btn-generate-albums" title="Generate Smart Albums">✨ Generate Albums</button>
+                    </div>
+                </div>
+                <div id="photo-grid" class="photo-grid">
+                    <!-- Photos rendered here -->
+                </div>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📷</div>
+                    <h3>No photos yet</h3>
+                    <p>Upload some photos to get started with AI-powered organization!</p>
+                    <button class="btn-primary" id="btn-upload-empty">Upload Photos</button>
+                </div>
+                <div id="search-results-info" class="search-results-info hidden">
+                    <span id="search-results-text"></span>
+                    <button class="btn-ghost" id="btn-clear-search">Clear Search</button>
+                </div>
+            </div>
+
+            <!-- Albums View -->
+            <div id="albums-view" class="hidden">
+                <div class="view-header">
+                    <h2>Smart Albums</h2>
+                    <button class="btn-primary" id="btn-generate-albums-2">✨ Generate Albums</button>
+                </div>
+                <div id="albums-grid" class="albums-grid">
+                    <!-- Albums rendered here -->
+                </div>
+            </div>
+
+            <!-- People View -->
+            <div id="people-view" class="hidden">
+                <div class="view-header">
+                    <h2>People</h2>
+                </div>
+                <div id="people-grid" class="people-grid">
+                    <!-- People rendered here -->
+                </div>
+            </div>
+
+            <!-- Duplicates View -->
+            <div id="duplicates-view" class="hidden">
+                <div class="view-header">
+                    <h2>Duplicate Detection</h2>
+                </div>
+                <div id="duplicates-container">
+                    <!-- Duplicate groups rendered here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Photo Detail Modal -->
+    <div id="photo-modal" class="modal hidden">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">✕</button>
+            <div class="modal-body">
+                <div class="modal-image-container">
+                    <img id="modal-image" src="" alt="Photo preview">
+                </div>
+                <div class="modal-details">
+                    <h3 id="modal-filename">filename.jpg</h3>
+                    <p id="modal-caption" class="modal-caption"></p>
+
+                    <div class="detail-section">
+                        <h4>🏷️ Tags</h4>
+                        <div id="modal-tags" class="tags-container"></div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>👤 Faces Detected</h4>
+                        <div id="modal-faces" class="faces-container"></div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>📋 Details</h4>
+                        <div id="modal-meta" class="meta-info"></div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button class="btn-danger" id="btn-delete-photo">🗑️ Delete Photo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Person Modal -->
+    <div id="rename-modal" class="modal hidden">
+        <div class="modal-overlay" id="rename-modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <button class="modal-close" id="rename-modal-close">✕</button>
+            <h3>Rename Person</h3>
+            <input type="text" id="rename-input" placeholder="Enter name" class="text-input">
+            <input type="hidden" id="rename-person-id">
+            <div class="modal-actions">
+                <button class="btn-secondary" id="btn-rename-cancel">Cancel</button>
+                <button class="btn-primary" id="btn-rename-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div id="chat-panel" class="chat-panel hidden">
+        <div class="chat-header">
+            <h3>🤖 DrishyaMitra AI</h3>
+            <button id="btn-close-chat" class="btn-icon-small">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="chat-message bot">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-bubble">
+                    Hello! I'm DrishyaMitra, your AI photo assistant. Ask me anything about your photos!
+                    Try: "Show beach photos" or "How many photos do I have?"
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" placeholder="Ask about your photos..." autocomplete="off">
+            <button id="btn-send-chat" class="btn-send">➤</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
